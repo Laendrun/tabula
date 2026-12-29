@@ -55,6 +55,7 @@ values:             # values every game can use ({=target}, see 8.6); a game's o
 symbols:            # symbols every game can use (:gold:, see 4)
   gold: media/gold.png
   star: ⭐
+score_app: https://tally.example.org/#/new   # a score keeping app the site links games to (see 3.2)
 ```
 
 ### 2.2.1 JSON Schemas
@@ -128,6 +129,7 @@ Série
 | `words` | list | `[Whitby, Lüthi]` | words the spell check should accept in this game (see 14) |
 | `symbols` | map name → text or image | `{key: media/key.png}` | symbols written `:key:` in the text (see 4) |
 | `values` | map name → value | `{main: {2p: 7, "*": 5}}` | values written `{=main}` in the text (see 8.6) |
+| `scoring` | map | `{winner: lowest, target: 100}` | how the game is scored (see 3.2) |
 
 Count ranges: `4`, `2-5`, `3+`, `2,4`. Menus and lists of player counts (the page's filter, sheet columns) stop at 100 players (`2-99999999` is almost always a typo).
 
@@ -140,6 +142,21 @@ sleeved: true                # "Sleeved: yes"
 ```
 
 A list is shown with commas, a mapping as "Key: value; …"; empty keys are left out. `tabula check` only warns about a key that is one or two letters away from a known one (`durantion:`).
+
+### 3.2 Scoring
+
+`scoring` says how the points of a game are counted, for a score keeping app:
+
+```yaml
+scoring:
+  winner: lowest     # highest (default) or lowest
+  target: 100        # the game ends when a player reaches it
+  rounds: 3          # or after this many rounds; "any": points are counted by round, without a limit
+```
+
+Every key is optional; `scoring: {}` is a game where the highest score wins. Leave `scoring` out for a game without points (cooperative games, last player standing).
+
+With `score_app` in `vault.yaml`, `tabula site` puts a "Keep score" link on the pages of every game that has `scoring`. It opens the app's address with the game in it: `https://tally.example.org/#/new?game=Skyjo&winner=lowest&target=100` (after the `#` when the address has a `#/…` route, as here, else as a normal `?` query). `game` (the title, in the page's language) and `winner` are always there, `target` and `rounds` when the game has them. `tabula check` reports unknown keys and wrong values. Translations inherit `scoring`.
 
 ---
 
@@ -799,6 +816,8 @@ year: 2019 / series: Micro             in frontmatter: the year it came out / yo
 ## 16. Versions
 
 The spec has a version of its own; the `tabula` CLI and the VS Code extension have theirs (see their changelogs). From 1.0 on, a new feature that doesn't change what existing files mean is a minor version (1.1, 1.2…); a change that makes an existing file mean something else, or no longer valid, is a major version (2.0), and `tabula check` points out what to change, as it does for v0.3 syntax.
+
+**1.4** (December 2026): `scoring`, and `score_app` in `vault.yaml` (3.2).
 
 **1.3** (November 2026): limits that keep a shared vault safe: `game:` takes a game's file name, `//host` links, YAML aliases and symlinked covers leading out of the vault are refused, fragments add at most 20,000 lines, sheets have at most 100 rounds and player columns, player-count menus stop at 100 (3.1, 4, 10).
 

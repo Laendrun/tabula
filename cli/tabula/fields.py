@@ -18,7 +18,8 @@ import datetime
 # the frontmatter keys of the spec (SPEC.md 3.1)
 GAME_KEYS = ("title", "players", "best_players", "duration", "age", "type", "tags", "designer", "artist",
              "publisher", "year", "language", "variants", "extensions", "location", "cover", "links",
-             "source", "require_definitions", "unused_definitions", "spelling", "words", "values", "symbols")
+             "source", "require_definitions", "unused_definitions", "spelling", "words", "values", "symbols",
+             "scoring")
 
 YES_NO = {"en": ("yes", "no"), "fr": ("oui", "non"), "de": ("ja", "nein")}
 

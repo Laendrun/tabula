@@ -15,6 +15,7 @@ from .syntax import Ctx, fold, in_range, parse_range
 from .vault import Game, Vault, open_vault
 from .wishlist import load_wishes, wish_ui, wishlist_page
 from .options import players_range
+from .scoring import score_link
 from .fields import year as year_of
 from .sheet import load_sheet, render_sheet, sheets_of
 
@@ -24,15 +25,15 @@ SITE_UI = {
     "en": {"games": "games", "players": "Players", "any": "any", "duration": "Duration", "up_to": "up to {} min",
            "search": "Search a game, a designer…", "count": "{} of {} games", "none": "No game matches.",
            "rules": "Rules", "summary": "Quick rules", "key": "Key rules", "turn": "Turn summary", "all_games": "All games", "min": "min", "players_n": "{} players",
-           "age": "{}+", "reset": "Reset", "tags": "Tags", "sheet": "Score sheet"},
+           "age": "{}+", "reset": "Reset", "tags": "Tags", "sheet": "Score sheet", "keep_score": "Keep score"},
     "fr": {"games": "jeux", "players": "Joueurs", "any": "tous", "duration": "Durée", "up_to": "jusqu'à {} min",
            "search": "Chercher un jeu, un auteur…", "count": "{} jeux sur {}", "none": "Aucun jeu ne correspond.",
            "rules": "Règles", "summary": "Règles en bref", "key": "Règles clés", "turn": "Résumé du tour", "all_games": "Tous les jeux", "min": "min",
-           "players_n": "{} joueurs", "age": "{} ans et +", "reset": "Réinitialiser", "tags": "Étiquettes", "sheet": "Feuille de score"},
+           "players_n": "{} joueurs", "age": "{} ans et +", "reset": "Réinitialiser", "tags": "Étiquettes", "sheet": "Feuille de score", "keep_score": "Compter les points"},
     "de": {"games": "Spiele", "players": "Spieler", "any": "alle", "duration": "Dauer", "up_to": "bis {} Min.",
            "search": "Spiel oder Autor suchen…", "count": "{} von {} Spielen", "none": "Kein Spiel passt.",
            "rules": "Regeln", "summary": "Kurzregeln", "key": "Kernregeln", "turn": "Spielzug", "all_games": "Alle Spiele", "min": "Min.",
-           "players_n": "{} Spieler", "age": "ab {}", "reset": "Zurücksetzen", "tags": "Schlagwörter", "sheet": "Wertungsblatt"},
+           "players_n": "{} Spieler", "age": "ab {}", "reset": "Zurücksetzen", "tags": "Schlagwörter", "sheet": "Wertungsblatt", "keep_score": "Punkte zählen"},
 }
 DURATIONS = [15, 30, 45, 60, 90, 120, 180]
 
@@ -72,7 +73,7 @@ def ui_for(lang: str) -> dict:
 
 
 def game_nav(base: Game, lang: str, kind: str, has_key: dict[str, bool], sheets=(), has_turn=None,
-             wished: int = 0, has_summary=None) -> str:
+             wished: int = 0, has_summary=None, score: str = "") -> str:
     """Links above a game page, in the page's language: all games · rules / key rules · languages."""
     esc = html.escape
     ui = ui_for(lang)
@@ -88,6 +89,8 @@ def game_nav(base: Game, lang: str, kind: str, has_key: dict[str, bool], sheets=
     for href, title in sheets:                   # score sheets: pages to print
         label = ui["sheet"] if len(sheets) == 1 else title
         parts.append(f'<a href="{href}" title="{esc(title)}">{esc(label)} ⎙</a>')
+    if score:                                    # the score app, in a new tab: the rules stay open
+        parts.append(f'<a class="score" href="{esc(score)}" target="_blank" rel="noopener">{esc(ui["keep_score"])} ↗</a>')
     if wished:                                  # extensions of this game on the wishlist
         parts.append(f'<a href="../wishlist.html#for-{esc(base.slug)}">♡ {esc(wish_ui(lang)["wanted"])} ({wished})</a>')
     if len(base.languages) > 1:
@@ -121,28 +124,33 @@ def write_game(vault: Vault, path: Path, out: Path, wished: dict | None = None) 
         (folder / name).write_text(render_sheet(sh), encoding="utf-8")
         sheets.append((name, sh.title))
     for lang, g in versions.items():
+        score = score_link(vault.config.get("score_app"), g.title, base.meta.get("scoring"))
         r = HtmlRenderer(g, filtered[lang], ctx, interactive=True)
         r.game_href = "../{}/index.html"
-        nav = game_nav(base, lang, "index", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary)
+        nav = game_nav(base, lang, "index", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary,
+                       score)
         (folder / page_name("index", lang, base.default_language)).write_text(r.page(nav=nav), encoding="utf-8")
         if keys[lang]:
             r = HtmlRenderer(g, keys[lang], ctx, key_only=True, interactive=True)
             r.game_href = "../{}/index.html"
-            nav = game_nav(base, lang, "key", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary)
+            nav = game_nav(base, lang, "key", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary,
+                       score)
             (folder / page_name("key", lang, base.default_language)).write_text(
                 r.page(f" — {r.t['key']}", nav=nav), encoding="utf-8")
         if summaries[lang]:
             r = HtmlRenderer(g, summaries[lang], ctx, interactive=True)
             r.game_href = "../{}/index.html"
             r.sel_label, r.paper = r.t["summary"], "a5"
-            nav = game_nav(base, lang, "summary", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary)
+            nav = game_nav(base, lang, "summary", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary,
+                       score)
             (folder / page_name("summary", lang, base.default_language)).write_text(
                 r.page(f" — {r.t['summary']}", nav=nav), encoding="utf-8")
         if turns[lang]:
             r = HtmlRenderer(g, turns[lang], ctx, interactive=True)
             r.game_href = "../{}/index.html"
             r.sel_label, r.paper = r.t["turn"], "a5"
-            nav = game_nav(base, lang, "turn", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary)
+            nav = game_nav(base, lang, "turn", has_key, sheets, has_turn, (wished or {}).get(base.slug, 0), has_summary,
+                       score)
             (folder / page_name("turn", lang, base.default_language)).write_text(
                 r.page(f" — {r.t['turn']}", nav=nav), encoding="utf-8")
     cover = ""
