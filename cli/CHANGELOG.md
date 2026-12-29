@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/): Added, Chang
 
 ## Unreleased
 
+### Added
+- `scoring:` in a game's frontmatter (`winner`, `target`, `rounds`) and `score_app:` in `vault.yaml`: `tabula site` links each scored game to a score keeping app, with its name and scoring in the address. `tabula check` checks both.
+
 ## 0.39.0 — 2026-11-08
 
 Fixes from the audit of 6 November 2026 (the rest).

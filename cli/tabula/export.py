@@ -156,6 +156,8 @@ nav.site{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:-1
 nav.site a{color:var(--term);text-decoration:none}
 nav.site a:hover{text-decoration:underline}
 nav.site .here{color:var(--muted)}
+nav.site .score{font-weight:700;border:1px solid var(--term);border-radius:999px;padding:.1rem .75rem;margin:-.15rem 0}
+nav.site .score:hover{background:var(--term);color:var(--paper);text-decoration:none}
 .cards{columns:2 17rem;column-gap:.9rem;margin:1rem 0 1.6rem}
 hr.end{border:0;border-top:1px solid var(--rule);width:4rem;margin:1.6rem auto}
 .card{position:relative;display:inline-block;width:100%;margin:0 0 .9rem;background:var(--card);

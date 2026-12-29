@@ -72,6 +72,11 @@
         ]
       }
     },
+    "score_app": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "The address of a score keeping app: the site links it from every game that has scoring:. See SPEC 3.2."
+    },
     "check": {
       "type": "object",
       "description": "Defaults for tabula check (a game's frontmatter wins).",

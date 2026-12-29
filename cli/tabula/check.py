@@ -28,9 +28,10 @@ from .totals import count_mismatches, empty_totals, members
 from .options import option_problems, players_range, year_ok
 from .sheet import check_sheet, load_sheet, sheets_of
 from .wishlist import check_wishes
+from .scoring import scoring_problems
 from .symbols import SYMBOL_RE, merged_symbols, symbol_problems
 
-STRUCTURAL_KEYS = ("players", "best_players", "duration", "age", "year", "cover")
+STRUCTURAL_KEYS = ("players", "best_players", "duration", "age", "year", "cover", "scoring")
 FRONTMATTER_KEYS = GAME_KEYS
 
 
@@ -97,6 +98,9 @@ def check_game(game: Game, vault: Vault, require_defs: bool = False,
 
     own = game.tr_meta if game.body_path != game.path else meta
     for msg in value_problems(own.get("values")) + symbol_problems(own.get("symbols"), game.base_dir, vault.root):
+        iss.error(path, 1, msg)
+
+    for msg in scoring_problems(own.get("scoring")):
         iss.error(path, 1, msg)
 
     for level, msg in option_problems(game):

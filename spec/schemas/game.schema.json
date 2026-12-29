@@ -473,6 +473,37 @@
           }
         ]
       }
+    },
+    "scoring": {
+      "type": "object",
+      "description": "How the game is scored: with score_app in vault.yaml, the site links the game to that app. See SPEC 3.2.",
+      "properties": {
+        "winner": {
+          "enum": [
+            "highest",
+            "lowest"
+          ],
+          "description": "Who wins: the highest score (default) or the lowest."
+        },
+        "target": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The game ends when a player reaches this score."
+        },
+        "rounds": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "const": "any"
+            }
+          ],
+          "description": "The game ends after this many rounds; any: counted by round, without a limit."
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true

@@ -16,6 +16,7 @@ except ImportError:  # pragma: no cover
 from .syntax import IMAGE_EXTS, LANG_RE, fold, split_lang
 from .fragments import SHARED_DIR, expand_includes
 from .values import expand_values, merged_values, value_problems
+from .scoring import score_app_problem
 from .symbols import expand_symbols, merged_symbols, symbol_problems
 from .source import Issues, load_yaml, local_file, read_source
 from .blocks import Block, parse_blocks
@@ -107,6 +108,8 @@ class Vault:
                 self.issues.error(cfg, 1, "vault.yaml must be settings written as 'key: value' (name:, language:…)")
                 self.config = {}
             for msg in value_problems(self.config.get("values")) + symbol_problems(self.config.get("symbols"), self.root):
+                self.issues.error(cfg, 1, msg)
+            if msg := score_app_problem(self.config.get("score_app")):
                 self.issues.error(cfg, 1, msg)
         self.language = str(self.config.get("language") or "en")
         if not LANG_RE.match(self.language):          # it names pages and files: a code, nothing else
