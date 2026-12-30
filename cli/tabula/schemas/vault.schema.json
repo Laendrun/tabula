@@ -77,6 +77,25 @@
       "pattern": "^https?://",
       "description": "The address of a score keeping app: the site links it from every game that has scoring:. See SPEC 3.2."
     },
+    "about": {
+      "type": "object",
+      "description": "The site's About page, linked from the list of games. See SPEC 2.2.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The page's text; an empty line starts a new paragraph."
+        },
+        "links": {
+          "type": "object",
+          "description": "Links under the text, written label: address.",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "check": {
       "type": "object",
       "description": "Defaults for tabula check (a game's frontmatter wins).",

@@ -56,7 +56,13 @@ symbols:            # symbols every game can use (:gold:, see 4)
   gold: media/gold.png
   star: ⭐
 score_app: https://tally.example.org/#/new   # a score keeping app the site links games to (see 3.2)
+about:              # an About page on the site, linked from the list of games
+  text: The games we have at home.
+  links:            # label: address
+    My other sites: https://example.org
 ```
+
+`about` needs a `text`, `links` or both. `tabula site` writes it as `about.html`. `tabula check` reports unknown keys and addresses that aren't web addresses.
 
 ### 2.2.1 JSON Schemas
 
@@ -817,7 +823,7 @@ year: 2019 / series: Micro             in frontmatter: the year it came out / yo
 
 The spec has a version of its own; the `tabula` CLI and the VS Code extension have theirs (see their changelogs). From 1.0 on, a new feature that doesn't change what existing files mean is a minor version (1.1, 1.2…); a change that makes an existing file mean something else, or no longer valid, is a major version (2.0), and `tabula check` points out what to change, as it does for v0.3 syntax.
 
-**1.4** (December 2026): `scoring`, and `score_app` in `vault.yaml` (3.2).
+**1.4** (December 2026): `scoring`, and `score_app` in `vault.yaml` (3.2); `about` in `vault.yaml` (2.2).
 
 **1.3** (November 2026): limits that keep a shared vault safe: `game:` takes a game's file name, `//host` links, YAML aliases and symlinked covers leading out of the vault are refused, fragments add at most 20,000 lines, sheets have at most 100 rounds and player columns, player-count menus stop at 100 (3.1, 4, 10).
 
